@@ -5,13 +5,18 @@ Produces a interaction trace dataset with two cohorts (users and agents)
 performing search tasks in an application. The data has the same structure as the
 real study data but contains only fabricated values.
 
-All column names are generic and do not reflect actual production log schemas.
+The page types, navigation patterns, and action vocabulary are modelled on a
+mobile audio-streaming application (e.g. Home → Search → Artist → Album). They
+do not reflect actual production log schemas or use real event names.
 """
 
 import numpy as np
 import pandas as pd
 from itertools import product as iter_product
 
+# Seed for standalone execution (python generate_sample_data.py).
+# Each notebook sets its own seed before calling generate_sample_traces()
+# so the saved cell outputs are reproducible across runs.
 np.random.seed(42)
 
 TASK_IDS = [f"T{i}" for i in range(1, 11)]
@@ -76,6 +81,9 @@ def _generate_single_trace(
 ) -> list:
     """Generate a single trace (sequence of events) for one participant-task attempt."""
 
+    # Ranges mirror the paper's findings: agents used significantly fewer
+    # actions per task (8-30) than human participants (10-60), whose sessions
+    # were longer and more variable.
     if group == "agent":
         n_events = np.random.randint(8, 30)
     else:
@@ -83,6 +91,7 @@ def _generate_single_trace(
 
     events = []
     ts = base_ts + np.random.randint(0, 5000)
+    # Every session starts on the Home screen — the app's default landing page.
     current_page = "home"
     search_count = 0
     queries_for_task = SAMPLE_QUERIES.get(task_id, ["generic search query"])
@@ -156,7 +165,7 @@ def generate_sample_traces(
     n_users: int = 20,
     n_agents: int = 5,
     tasks: list = None,
-    user_success_rate: float = 0.55,
+    user_success_rate: float = 0.50,
     agent_success_rate: float = 0.50,
 ) -> pd.DataFrame:
     """
